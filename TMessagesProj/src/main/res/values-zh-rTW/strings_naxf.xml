@@ -448,4 +448,11 @@
     <string name="SendPremiumEmojisSticker">轉為貼圖傳送</string>
     <string name="SendPremiumEmojisLocal">模擬進階表情傳送</string>
     <string name="LocalPremiumEmojiHint">您沒有 **Telegram Premium** 訂閱，僅使用**相容用戶端**的使用者可以看到此自訂表情。</string>
+    <string name="TabletOptimizedMode">平板最佳化模式</string>
+    <string name="TabletOptimizedModeInfo">改善返回導覽，檢視留言後還原搜尋結果，並讓全螢幕影片控制列避開系統手勢區域。</string>
+    <string name="TabletVideoExtraBottomInset">影片控制列底部間距</string>
+    <string name="TabletDiagnostics">平板診斷記錄</string>
+    <string name="TabletDiagnosticsInfo">在本機記錄導覽與影片診斷資訊以便匯出。不會寫入搜尋關鍵字與訊息內容。</string>
+    <string name="TabletDiagnosticsEmpty">尚無診斷記錄</string>
+    <string name="ExportTabletDiagnostics">匯出平板診斷記錄</string>
 </resources>
