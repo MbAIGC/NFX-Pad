@@ -324,11 +324,11 @@ final class FloatingHost {
     /* Show / hide */
 
     @Nullable PipTextureView show(@Nullable Bitmap placeholder, boolean animateAppear) {
-        scaleFactor = clampScale(PipConfig.get().getScaleFactor(), getRatio());
+        scaleFactor = clampScale(config().getScaleFactor(), getRatio());
         maxScaleFactor = getMaxScaleFactor(getRatio());
-        if (Math.abs(scaleFactor - PipConfig.get().getScaleFactor()) > 0.001f) {
+        if (Math.abs(scaleFactor - config().getScaleFactor()) > 0.001f) {
             // a value saved for a wider video does not fit this one: the clamped one is the new truth
-            PipConfig.get().setScaleFactor(scaleFactor);
+            config().setScaleFactor(scaleFactor);
         }
         final RectF rect = new RectF();
         if (isRound) {
