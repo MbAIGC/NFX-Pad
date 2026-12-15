@@ -9217,7 +9217,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             navigationBarHeight,
             additionFloatingButtonOffset,
             additionalFloatingTranslation,
-            floatingButtonPanOffset
+            floatingButtonPanOffset,
+            glassEngine::invalidate
         );
     }
 
@@ -9244,7 +9245,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             navigationBarHeight,
             additionFloatingButtonOffset,
             additionalFloatingTranslation,
-            floatingButtonPanOffset
+            floatingButtonPanOffset,
+            glassEngine::invalidate
         );
     }
 

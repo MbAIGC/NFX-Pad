@@ -66,6 +66,17 @@ object FoldersHelper {
         iBlur3FactoryFade: BlurredBackgroundDrawableViewFactory,
         showMainTabs: Boolean
     ) {
+        if (!showMainTabs) {
+            val fadeOverlay = FadeOverlayView(context)
+            contentView.addView(fadeOverlay, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 300, Gravity.BOTTOM))
+
+            val fadeDrawable = BlurredBackgroundWithFadeDrawable(iBlur3FactoryFade.create(fadeOverlay, null))
+            if (!SharedConfig.chatBlurEnabled() || LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS)) {
+                fadeDrawable.setFadeHeight(AndroidUtilities.dp(40f), true)
+            }
+            fadeOverlay.fadeDrawable = fadeDrawable
+        }
+
         val tabsBackground = iBlur3FactoryLiquidGlass.create(
             filterTabsView,
             BlurredBackgroundProviderImpl.topPanel(resourceProvider)
@@ -78,19 +89,6 @@ object FoldersHelper {
             filterTabsView,
             LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, (36 + 7 + 7).toFloat(), Gravity.BOTTOM, 4f, 0f, 4f, 14f)
         )
-
-        if (showMainTabs) {
-            return
-        }
-
-        val fadeOverlay = FadeOverlayView(context)
-        contentView.addView(fadeOverlay, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 300, Gravity.BOTTOM))
-
-        val fadeDrawable = BlurredBackgroundWithFadeDrawable(iBlur3FactoryFade.create(fadeOverlay, null))
-        if (!SharedConfig.chatBlurEnabled() || LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS)) {
-            fadeDrawable.setFadeHeight(AndroidUtilities.dp(40f), true)
-        }
-        fadeOverlay.fadeDrawable = fadeDrawable
     }
 
     @JvmStatic
@@ -183,12 +181,16 @@ object FoldersHelper {
                 iBlur3Positions.add(iBlur3PositionMainTabs)
             }
 
-            if (filterTabsView != null && filterTabsView.visibility == View.VISIBLE) {
+            if (filterTabsView != null && filterTabsView.visibility == View.VISIBLE && filterTabsView.height > 0) {
                 iBlur3PositionFolders.set(
                     0f,
                     filterTabsView.y,
                     fragmentView.measuredWidth.toFloat(),
                     filterTabsView.y + filterTabsView.height
+                )
+                iBlur3PositionFolders.inset(
+                    0f,
+                    if (LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS)) 0f else -AndroidUtilities.dp(48f).toFloat()
                 )
                 iBlur3Positions.add(iBlur3PositionFolders)
             }
@@ -210,7 +212,8 @@ object FoldersHelper {
         navigationBarHeight: Int,
         additionFloatingButtonOffset: Int,
         additionalFloatingTranslation: Float,
-        floatingButtonPanOffset: Float
+        floatingButtonPanOffset: Float,
+        onOffsetChanged: Runnable?
     ) {
         if (!moveFoldersToBottom() || filterTabsView == null) {
             return
@@ -219,19 +222,23 @@ object FoldersHelper {
         val update = Runnable {
             val mainTabsOffset = if (showMainTabs) additionFloatingButtonOffset else 0
             val tabsScrollHideOffset = mainTabsOffset * mainTabsScrollHideProgress.coerceIn(0f, 1f)
-            filterTabsView.translationY = (
+            val newTranslationY = (
                 -navigationBarHeight
                     - mainTabsOffset
                     + tabsScrollHideOffset
                     - additionalFloatingTranslation
                     - floatingButtonPanOffset
                 ).toFloat()
+            if (filterTabsView.translationY != newTranslationY) {
+                filterTabsView.translationY = newTranslationY
+                onOffsetChanged?.run()
+            }
         }
 
         if (filterTabsView.height == 0) {
             AndroidUtilities.runOnUIThread(update)
         } else {
-            filterTabsView.post(update)
+            update.run()
         }
     }
 
