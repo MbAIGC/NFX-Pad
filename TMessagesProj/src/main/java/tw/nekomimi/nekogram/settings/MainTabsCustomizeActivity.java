@@ -23,10 +23,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.exteragram.messenger.ExteraConfig;
 
-import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
-import org.telegram.messenger.UserConfig;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.RadioColorCell;
@@ -219,14 +217,7 @@ public class MainTabsCustomizeActivity extends BaseNekoXSettingsActivity impleme
     }
 
     private void refreshDialogsForNewsStateChange() {
-        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
-            if (!UserConfig.getInstance(a).isClientActivated()) {
-                continue;
-            }
-            MessagesController.getInstance(a).sortDialogs(null);
-            NotificationCenter.getInstance(a).postNotificationName(NotificationCenter.dialogsNeedReload);
-            NotificationCenter.getInstance(a).postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_ALL);
-        }
+        MainTabsConfigManager.refreshDialogsForNewsStateChange();
     }
 
     @Override
@@ -519,6 +510,9 @@ public class MainTabsCustomizeActivity extends BaseNekoXSettingsActivity impleme
                     clicked.enabled = !clicked.enabled;
                     applyEnabledVisual((GlassTabView) v, clicked);
                     dispatchTabsChanged();
+                    if (clicked.type == MainTabsConfigManager.TabType.CONTACTS) {
+                        MainTabsConfigManager.refreshDialogsForNewsStateChange();
+                    }
                 });
                 tabView.setOnLongClickListener(v -> {
                     MainTabsConfigManager.TabState clicked = tabs.get(index);
